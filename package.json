@@ -1,0 +1,27 @@
+{
+  "name": "armelledg-sveltia-cms-auth",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "pnpm run '/^check:.*/'",
+    "check:audit": "pnpm audit",
+    "check:cspell": "cspell --no-progress",
+    "check:prettier": "prettier --check .",
+    "check:eslint": "eslint ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "cspell": "^10.0.1",
+    "eslint": "^9.39.5",
+    "eslint-config-airbnb-extended": "^3.1.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-jsdoc": "^63.0.13",
+    "globals": "^17.7.0",
+    "prettier": "^3.9.5",
+    "wrangler": "4.110.0"
+  }
+}
