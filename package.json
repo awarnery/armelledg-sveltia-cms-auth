@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "start": "wrangler dev",
+    "test": "node --test",
     "deploy": "wrangler deploy",
     "check": "pnpm run '/^check:.*/'",
     "check:audit": "pnpm audit",

@@ -346,7 +346,8 @@ const handleCallback = async (request, env) => {
 
   // ArmelleDG : le jeton de rafraîchissement (6 mois) n'est jamais transmis au
   // navigateur. L'administration ne s'en sert pas : à l'expiration du jeton
-  // d'accès (8 heures), elle propose de se reconnecter.
+  // d'accès (8 heures), elle propose de se reconnecter. Écart vérifié par
+  // test/ecarts-armelledg.test.js.
   const { access_token: token, error } = result ?? {};
 
   if (!token && !error) {
@@ -495,6 +496,16 @@ export default {
     const { method, url } = request;
     const { pathname } = new URL(url);
 
+    // ArmelleDG : seules les requêtes GET (connexion et retour de GitHub) sont
+    // servies. Cela ferme la route de rafraîchissement (POST et OPTIONS sur
+    // /auth et /oauth/access_token) : sans jeton de rafraîchissement côté
+    // navigateur, elle ne servirait qu'à relayer des requêtes vers GitHub avec
+    // le secret client. Le routage amont ci-dessous reste inchangé pour
+    // faciliter les mises à jour. Écart vérifié par test/ecarts-armelledg.test.js.
+    if (method !== 'GET') {
+      return new Response('', { status: 404 });
+    }
+
     if (method === 'GET' && ['/auth', '/oauth/authorize'].includes(pathname)) {
       return handleAuth(request, env);
     }
@@ -503,12 +514,16 @@ export default {
       return handleCallback(request, env);
     }
 
-    // ArmelleDG : la route de rafraîchissement (POST /auth, POST
-    // /oauth/access_token et leur pré-requête OPTIONS) est fermée. Sans jeton
-    // de rafraîchissement côté navigateur, elle ne servirait qu'à relayer des
-    // requêtes vers GitHub avec le secret client. handlePreflight et
-    // handleRefresh restent dans le fichier pour faciliter les mises à jour
-    // depuis sveltia-cms-auth.
+    if (['/auth', '/oauth/access_token'].includes(pathname)) {
+      if (method === 'OPTIONS') {
+        return handlePreflight(request, env);
+      }
+
+      if (method === 'POST') {
+        return handleRefresh(request, env);
+      }
+    }
+
     return new Response('', { status: 404 });
   },
 };
