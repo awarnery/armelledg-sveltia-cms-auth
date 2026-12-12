@@ -1,3 +1,14 @@
 name = "armelledg-sveltia-cms-auth"
 main = "src/index.js"
-compatibility_date = "2023-03-24"
+compatibility_date = "2026-11-11"
+
+# Ne pas effacer, au déploiement, les variables en clair saisies dans le
+# tableau de bord Cloudflare (par exemple GITHUB_CLIENT_ID si ce n'est pas un
+# secret). Les secrets ne sont jamais effacés.
+keep_vars = true
+
+# Le jeton GitHub n'est remis qu'à une page servie depuis ces domaines.
+# Valeur non secrète, versionnée ici pour qu'un déploiement automatique ne
+# puisse pas l'effacer.
+[vars]
+ALLOWED_DOMAINS = "armelledg.com"
