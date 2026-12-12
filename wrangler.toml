@@ -1,3 +1,9 @@
 name = "armelledg-sveltia-cms-auth"
 main = "src/index.js"
-compatibility_date = "2023-03-24"
+compatibility_date = "2026-11-11"
+
+# Le jeton GitHub n'est remis qu'à une page servie depuis ces domaines.
+# Valeur non secrète, versionnée ici pour qu'un déploiement automatique ne
+# puisse pas l'effacer.
+[vars]
+ALLOWED_DOMAINS = "armelledg.com"
