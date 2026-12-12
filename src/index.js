@@ -344,13 +344,16 @@ const handleCallback = async (request, env) => {
     //
   }
 
-  const { access_token: token, refresh_token: refreshToken, error } = result ?? {};
+  // ArmelleDG : le jeton de rafraîchissement (6 mois) n'est jamais transmis au
+  // navigateur. L'administration ne s'en sert pas : à l'expiration du jeton
+  // d'accès (8 heures), elle propose de se reconnecter.
+  const { access_token: token, error } = result ?? {};
 
   if (!token && !error) {
     return outputError('MALFORMED_RESPONSE', env);
   }
 
-  return outputHTML({ env, token, refreshToken, error });
+  return outputHTML({ env, token, error });
 };
 
 /**
@@ -500,16 +503,12 @@ export default {
       return handleCallback(request, env);
     }
 
-    if (['/auth', '/oauth/access_token'].includes(pathname)) {
-      if (method === 'OPTIONS') {
-        return handlePreflight(request, env);
-      }
-
-      if (method === 'POST') {
-        return handleRefresh(request, env);
-      }
-    }
-
+    // ArmelleDG : la route de rafraîchissement (POST /auth, POST
+    // /oauth/access_token et leur pré-requête OPTIONS) est fermée. Sans jeton
+    // de rafraîchissement côté navigateur, elle ne servirait qu'à relayer des
+    // requêtes vers GitHub avec le secret client. handlePreflight et
+    // handleRefresh restent dans le fichier pour faciliter les mises à jour
+    // depuis sveltia-cms-auth.
     return new Response('', { status: 404 });
   },
 };
