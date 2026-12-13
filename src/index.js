@@ -344,13 +344,17 @@ const handleCallback = async (request, env) => {
     //
   }
 
-  const { access_token: token, refresh_token: refreshToken, error } = result ?? {};
+  // ArmelleDG : le jeton de rafraîchissement (6 mois) n'est jamais transmis au
+  // navigateur. L'administration ne s'en sert pas : à l'expiration du jeton
+  // d'accès (8 heures), elle propose de se reconnecter. Écart vérifié par
+  // test/ecarts-armelledg.test.js.
+  const { access_token: token, error } = result ?? {};
 
   if (!token && !error) {
     return outputError('MALFORMED_RESPONSE', env);
   }
 
-  return outputHTML({ env, token, refreshToken, error });
+  return outputHTML({ env, token, error });
 };
 
 /**
@@ -491,6 +495,16 @@ export default {
   async fetch(request, env) {
     const { method, url } = request;
     const { pathname } = new URL(url);
+
+    // ArmelleDG : seules les requêtes GET (connexion et retour de GitHub) sont
+    // servies. Cela ferme la route de rafraîchissement (POST et OPTIONS sur
+    // /auth et /oauth/access_token) : sans jeton de rafraîchissement côté
+    // navigateur, elle ne servirait qu'à relayer des requêtes vers GitHub avec
+    // le secret client. Le routage amont ci-dessous reste inchangé pour
+    // faciliter les mises à jour. Écart vérifié par test/ecarts-armelledg.test.js.
+    if (method !== 'GET') {
+      return new Response('', { status: 404 });
+    }
 
     if (method === 'GET' && ['/auth', '/oauth/authorize'].includes(pathname)) {
       return handleAuth(request, env);
